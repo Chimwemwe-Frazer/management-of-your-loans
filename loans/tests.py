@@ -68,6 +68,7 @@ class RepaymentProgressTests(TestCase):
         self.assertContains(response, 'value="100.00"')
         self.assertContains(response, 'max="100.00"')
         self.assertContains(response, 'min="0.01"')
+        self.assertContains(response, "December 31, 2026")
 
 
 class BorrowerDocumentTests(TestCase):

@@ -26,6 +26,10 @@
                     <p class="text-xl font-bold text-amber-400">
                         {{ loan.remaining_balance }}
                     </p>
+                    <p class="mt-2 text-sm text-gray-300">
+                        Due date:
+                        <span class="font-semibold text-white">{{ loan.due_date|date:"F j, Y" }}</span>
+                    </p>
                 </div>
 
                 <!-- Payment Input -->
