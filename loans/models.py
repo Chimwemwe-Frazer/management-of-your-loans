@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from .storage import PrivateDocumentStorage
+from .validators import validate_document_image
 
 
 # creation of models
@@ -11,11 +13,15 @@ class Borrower(models.Model):
     address = models.TextField(blank=True)
     national_id_image = models.ImageField(
         upload_to="national_ids/",
+        storage=PrivateDocumentStorage(),
+        validators=[validate_document_image],
         null=True,
         blank=True
     )
     residence_map_image = models.ImageField(
         upload_to="residence_maps/",
+        storage=PrivateDocumentStorage(),
+        validators=[validate_document_image],
         null=True,
         blank=True
     )
@@ -51,6 +57,13 @@ class Loan(models.Model):
 
     def remaining_balance(self):
         return self.amount - self.total_paid()
+
+    def repayment_progress(self):
+        if not self.amount:
+            return 0
+
+        progress = (self.total_paid() / self.amount) * 100
+        return max(0, min(100, round(progress)))
     
     def is_overdue(self):
         return not self.is_paid and timezone.now().date() > self.due_date
@@ -59,6 +72,11 @@ class Loan(models.Model):
         if self.is_overdue():
             return (timezone.now().date() - self.due_date).days
         return 0
+
+    def days_until_due(self):
+        if self.is_paid:
+            return 0
+        return (self.due_date - timezone.now().date()).days
 
 
 class Payment(models.Model):

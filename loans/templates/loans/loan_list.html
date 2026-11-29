@@ -40,6 +40,23 @@
                         <span>{{ loan.due_date }}</span>
                     </div>
 
+                    <div class="flex justify-between text-sm">
+                        <span class="font-semibold">Deadline:</span>
+                        {% if loan.is_paid %}
+                            <span class="text-green-400 font-semibold">Paid</span>
+                        {% elif loan.is_overdue %}
+                            <span class="text-red-400 font-semibold">
+                                {{ loan.days_overdue }} day{{ loan.days_overdue|pluralize }} overdue
+                            </span>
+                        {% elif loan.days_until_due == 0 %}
+                            <span class="text-amber-400 font-semibold">Due today</span>
+                        {% else %}
+                            <span class="text-amber-300 font-semibold">
+                                {{ loan.days_until_due }} day{{ loan.days_until_due|pluralize }} remaining
+                            </span>
+                        {% endif %}
+                    </div>
+
                     <div class="text-sm">
                         <span class="font-semibold">Status:</span>
                         <div class="mt-1">
@@ -70,6 +87,21 @@
                     <div class="flex justify-between text-sm">
                         <span class="font-semibold">Remaining:</span>
                         <span>{{ loan.remaining_balance }}</span>
+                    </div>
+
+                    <div class="text-sm">
+                        <div class="flex justify-between mb-1">
+                            <span class="font-semibold">Repayment Progress:</span>
+                            <span>{{ loan.repayment_progress }}%</span>
+                        </div>
+                        <div class="h-2 overflow-hidden rounded-full bg-gray-500" role="progressbar"
+                             aria-label="Repayment progress"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="{{ loan.repayment_progress }}">
+                            <div class="h-full bg-green-400"
+                                 style="width: {{ loan.repayment_progress }}%;"></div>
+                        </div>
                     </div>
 
                     <!-- Buttons -->
@@ -114,8 +146,10 @@
                             <th class="p-3">Borrower</th>
                             <th class="p-3">Amount</th>
                             <th class="p-3">Due Date</th>
+                            <th class="p-3">Deadline</th>
                             <th class="p-3">Status</th>
                             <th class="p-3">Remaining Balance</th>
+                            <th class="p-3">Progress</th>
                             <th class="p-3">Action</th>
                             <th class="p-3">History</th>
                         </tr>
@@ -135,6 +169,22 @@
 
                             <td class="p-3 uppercase">
                                 {{ loan.due_date }}
+                            </td>
+
+                            <td class="p-3">
+                                {% if loan.is_paid %}
+                                    <span class="text-green-400 font-semibold">Paid</span>
+                                {% elif loan.is_overdue %}
+                                    <span class="text-red-400 font-semibold">
+                                        {{ loan.days_overdue }} day{{ loan.days_overdue|pluralize }} overdue
+                                    </span>
+                                {% elif loan.days_until_due == 0 %}
+                                    <span class="text-amber-400 font-semibold">Due today</span>
+                                {% else %}
+                                    <span class="text-amber-300 font-semibold">
+                                        {{ loan.days_until_due }} day{{ loan.days_until_due|pluralize }} remaining
+                                    </span>
+                                {% endif %}
                             </td>
 
                             <td class="p-3">
@@ -163,6 +213,23 @@
 
                             <td class="p-3 uppercase">
                                 {{ loan.remaining_balance }}
+                            </td>
+
+                            <td class="p-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="h-2 w-24 overflow-hidden rounded-full bg-gray-500"
+                                         role="progressbar"
+                                         aria-label="Repayment progress"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"
+                                         aria-valuenow="{{ loan.repayment_progress }}">
+                                        <div class="h-full bg-green-400"
+                                             style="width: {{ loan.repayment_progress }}%;"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold">
+                                        {{ loan.repayment_progress }}%
+                                    </span>
+                                </div>
                             </td>
 
                             <td class="p-3">
