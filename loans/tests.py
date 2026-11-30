@@ -58,6 +58,18 @@ class RepaymentProgressTests(TestCase):
         self.assertTrue(self.loan.is_overdue())
         self.assertEqual(self.loan.days_overdue(), 3)
 
+    def test_make_payment_prefills_remaining_balance(self):
+        user = self.loan.borrower.user
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("make_payment", args=[self.loan.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="100.00"')
+        self.assertContains(response, 'max="100.00"')
+        self.assertContains(response, 'min="0.01"')
+        self.assertContains(response, "December 31, 2026")
+
 
 class BorrowerDocumentTests(TestCase):
     def setUp(self):
