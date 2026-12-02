@@ -70,6 +70,16 @@ class RepaymentProgressTests(TestCase):
         self.assertContains(response, 'min="0.01"')
         self.assertContains(response, "December 31, 2026")
 
+    def test_make_payment_redirects_paid_loans(self):
+        self.loan.is_paid = True
+        self.loan.paid_date = timezone.now().date()
+        self.loan.save(update_fields=["is_paid", "paid_date"])
+        self.client.force_login(self.loan.borrower.user)
+
+        response = self.client.get(reverse("make_payment", args=[self.loan.pk]))
+
+        self.assertRedirects(response, reverse("loan_list"))
+
 
 class BorrowerDocumentTests(TestCase):
     def setUp(self):

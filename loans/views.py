@@ -173,6 +173,10 @@ def loan_list(request):
 def make_payment(request, loan_id):
     loan = get_object_or_404(Loan, id=loan_id, borrower__user=request.user)
 
+    if loan.is_paid:
+        messages.info(request, "This loan has already been paid.")
+        return redirect("loan_list")
+
     if request.method == "POST":
         amount = float(request.POST.get("amount"))
 
