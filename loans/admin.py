@@ -7,6 +7,7 @@ from .models import Borrower, Loan, Payment
 @admin.register(Borrower)
 class BorrowerAdmin(admin.ModelAdmin):
     list_display = ("name", "phone")
+    search_fields = ("name", "phone")
     readonly_fields = ("national_id_download", "residence_map_download")
     fields = (
         "user",
