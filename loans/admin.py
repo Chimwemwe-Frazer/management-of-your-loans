@@ -45,6 +45,10 @@ class LoanAdmin(admin.ModelAdmin):
     search_fields = ("borrower__name",)
 
 
-admin.site.register(Payment)
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ("loan", "amount_paid", "date_paid")
+    list_filter = ("date_paid",)
+    search_fields = ("loan__borrower__name",)
 
 
