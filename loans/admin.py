@@ -38,7 +38,13 @@ class BorrowerAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">Download</a>', url)
 
 
-admin.site.register(Loan)
+@admin.register(Loan)
+class LoanAdmin(admin.ModelAdmin):
+    list_display = ("borrower", "amount", "status", "due_date", "is_paid")
+    list_filter = ("status", "is_paid")
+    search_fields = ("borrower__name",)
+
+
 admin.site.register(Payment)
 
 
