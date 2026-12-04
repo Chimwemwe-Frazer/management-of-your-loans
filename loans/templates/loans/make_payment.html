@@ -27,6 +27,10 @@
                         {{ loan.remaining_balance }}
                     </p>
                     <p class="mt-2 text-sm text-gray-300">
+                        Paid so far:
+                        <span class="font-semibold text-white">{{ loan.total_paid|floatformat:2 }}</span>
+                    </p>
+                    <p class="mt-2 text-sm text-gray-300">
                         Due date:
                         <span class="font-semibold text-white">{{ loan.due_date|date:"F j, Y" }}</span>
                     </p>
