@@ -7,6 +7,7 @@ from .models import Borrower, Loan, Payment
 @admin.register(Borrower)
 class BorrowerAdmin(admin.ModelAdmin):
     list_display = ("name", "phone")
+    search_fields = ("name", "phone")
     readonly_fields = ("national_id_download", "residence_map_download")
     fields = (
         "user",
@@ -38,7 +39,17 @@ class BorrowerAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">Download</a>', url)
 
 
-admin.site.register(Loan)
-admin.site.register(Payment)
+@admin.register(Loan)
+class LoanAdmin(admin.ModelAdmin):
+    list_display = ("borrower", "amount", "status", "due_date", "is_paid")
+    list_filter = ("status", "is_paid")
+    search_fields = ("borrower__name",)
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ("loan", "amount_paid", "date_paid")
+    list_filter = ("date_paid",)
+    search_fields = ("loan__borrower__name",)
 
 
