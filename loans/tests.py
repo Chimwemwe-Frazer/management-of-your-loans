@@ -97,6 +97,17 @@ class RepaymentProgressTests(TestCase):
         self.assertContains(response, 'min="0.01"')
         self.assertContains(response, "December 31, 2026")
 
+    def test_make_payment_shows_amount_already_paid(self):
+        Payment.objects.create(loan=self.loan, amount_paid=Decimal("25.00"))
+        self.client.force_login(self.loan.borrower.user)
+
+        response = self.client.get(reverse("make_payment", args=[self.loan.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Paid so far:")
+        self.assertContains(response, "25.00")
+        self.assertContains(response, "75.00")
+
     def test_make_payment_redirects_paid_loans(self):
         self.loan.is_paid = True
         self.loan.paid_date = timezone.now().date()
