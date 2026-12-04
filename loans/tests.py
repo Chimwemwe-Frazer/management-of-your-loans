@@ -58,6 +58,33 @@ class RepaymentProgressTests(TestCase):
         self.assertTrue(self.loan.is_overdue())
         self.assertEqual(self.loan.days_overdue(), 3)
 
+    def test_dashboard_counts_unpaid_loans_due_in_next_seven_days(self):
+        today = timezone.now().date()
+        self.loan.due_date = today + timedelta(days=7)
+        self.loan.save(update_fields=["due_date"])
+        Loan.objects.create(
+            borrower=self.loan.borrower,
+            amount=Decimal("50.00"),
+            due_date=today,
+        )
+        Loan.objects.create(
+            borrower=self.loan.borrower,
+            amount=Decimal("25.00"),
+            due_date=today + timedelta(days=1),
+            is_paid=True,
+        )
+        Loan.objects.create(
+            borrower=self.loan.borrower,
+            amount=Decimal("25.00"),
+            due_date=today - timedelta(days=1),
+        )
+        self.client.force_login(self.loan.borrower.user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["upcoming_due_count"], 2)
+
     def test_make_payment_prefills_remaining_balance(self):
         user = self.loan.borrower.user
         self.client.force_login(user)

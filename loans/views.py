@@ -240,6 +240,12 @@ def dashboard(request):
     total_paid = sum(loan.total_paid() for loan in loans)
     total_remaining = sum(loan.remaining_balance() for loan in loans)
     overdue_loans = [loan for loan in loans if loan.is_overdue()]
+    today = timezone.now().date()
+    upcoming_due_count = loans.filter(
+        is_paid=False,
+        due_date__gte=today,
+        due_date__lte=today + timedelta(days=7),
+    ).count()
 
     return render(request, 'loans/dashboard.html', {
         'loans': loans,
@@ -248,6 +254,7 @@ def dashboard(request):
         'total_paid': total_paid,
         'total_remaining': total_remaining,
         'overdue_loans': overdue_loans,
+        'upcoming_due_count': upcoming_due_count,
     })
 @login_required
 @never_cache

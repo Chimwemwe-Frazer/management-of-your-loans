@@ -38,7 +38,12 @@
                     <p class="text-xl font-bold">{{ total_remaining }}</p>
                 </div>
 
-                <div class="bg-gray-700 p-4 rounded-md sm:col-span-2 md:col-span-3">
+                <div class="bg-gray-700 p-4 rounded-md">
+                    <p class="text-sm text-gray-300">Loans Due in Next 7 Days</p>
+                    <p class="text-xl font-bold text-amber-300">{{ upcoming_due_count }}</p>
+                </div>
+
+                <div class="bg-gray-700 p-4 rounded-md">
                     <p class="text-sm text-gray-300">Overdue Loans</p>
                     <p class="text-xl font-bold text-red-400">
                         {{ overdue_loans|length }}
