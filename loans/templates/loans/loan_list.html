@@ -15,6 +15,35 @@
         <!-- Body -->
         <div class="p-4 md:p-6 bg-gray-600 space-y-6">
 
+            <form method="get" class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <label for="loan-status" class="text-sm font-semibold">Filter loans:</label>
+                <select id="loan-status" name="status"
+                        class="rounded-md bg-gray-700 border border-gray-500 px-3 py-2 text-sm text-white">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All loans</option>
+                    <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending approval</option>
+                    <option value="approved" {% if status_filter == "approved" %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>Rejected</option>
+                    <option value="overdue" {% if status_filter == "overdue" %}selected{% endif %}>Overdue</option>
+                    <option value="due_soon" {% if status_filter == "due_soon" %}selected{% endif %}>Due soon</option>
+                    <option value="paid" {% if status_filter == "paid" %}selected{% endif %}>Paid</option>
+                </select>
+                <button type="submit"
+                        class="rounded-md bg-cyan-700 px-4 py-2 text-sm font-semibold hover:bg-cyan-600 transition">
+                    Apply
+                </button>
+            </form>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-lg bg-gray-700 px-4 py-3 text-center">
+                    <p class="text-xs uppercase text-gray-300">Active loans</p>
+                    <p class="mt-1 text-lg font-bold">{{ active_loan_count }}</p>
+                </div>
+                <div class="rounded-lg bg-gray-700 px-4 py-3 text-center">
+                    <p class="text-xs uppercase text-gray-300">Outstanding balance</p>
+                    <p class="mt-1 text-lg font-bold">{{ outstanding_balance }}</p>
+                </div>
+            </div>
+
             {% if paid_loans_exist %}
                 <p class="text-cyan-400 text-xs md:text-sm">
                     Fully paid loans remain visible for 3 days.

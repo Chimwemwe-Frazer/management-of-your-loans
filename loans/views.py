@@ -11,6 +11,7 @@ from django.http import FileResponse, Http404
 from django.utils import timezone
 from datetime import timedelta
 from django.db.models import Q
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -157,6 +158,28 @@ def loan_list(request):
         Q(is_paid=False) | Q(paid_date__gte=three_days_ago)
     ).order_by('-id')
 
+    active_loans = loans.filter(is_paid=False)
+    active_loan_count = active_loans.count()
+    outstanding_balance = sum(
+        (loan.remaining_balance() for loan in active_loans),
+        Decimal("0.00"),
+    )
+
+    status_filter = request.GET.get("status", "")
+    today = timezone.now().date()
+    if status_filter == "paid":
+        loans = loans.filter(is_paid=True)
+    elif status_filter == "overdue":
+        loans = loans.filter(is_paid=False, due_date__lt=today)
+    elif status_filter == "due_soon":
+        loans = loans.filter(
+            is_paid=False,
+            due_date__gte=today,
+            due_date__lte=today + timedelta(days=7),
+        )
+    elif status_filter in {"pending", "approved", "rejected"}:
+        loans = loans.filter(status=status_filter)
+
     paid_loans_exist = Loan.objects.filter(
         borrower=borrower,
         is_paid=True
@@ -165,6 +188,9 @@ def loan_list(request):
     return render(request, "loans/loan_list.html", {
         "loans": loans,
         "paid_loans_exist": paid_loans_exist,
+        "status_filter": status_filter,
+        "active_loan_count": active_loan_count,
+        "outstanding_balance": outstanding_balance,
     })
 
 

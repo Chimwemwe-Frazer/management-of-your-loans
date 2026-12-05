@@ -119,6 +119,62 @@ class RepaymentProgressTests(TestCase):
         self.assertRedirects(response, reverse("loan_list"))
 
 
+class LoanListFilterTests(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(username="filter-borrower", password="test-pass")
+        self.borrower = Borrower.objects.create(
+            user=user,
+            name="Filter Borrower",
+            phone="555-0102",
+        )
+        today = timezone.now().date()
+        self.pending_loan = Loan.objects.create(
+            borrower=self.borrower,
+            amount=Decimal("100.00"),
+            due_date=today + timedelta(days=10),
+            status="pending",
+        )
+        self.overdue_loan = Loan.objects.create(
+            borrower=self.borrower,
+            amount=Decimal("200.00"),
+            due_date=today - timedelta(days=5),
+            status="approved",
+        )
+        self.client.force_login(user)
+
+    def test_loan_list_filters_by_status(self):
+        response = self.client.get(reverse("loan_list"), {"status": "pending"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["loans"]), [self.pending_loan])
+
+    def test_loan_list_filters_overdue_loans(self):
+        response = self.client.get(reverse("loan_list"), {"status": "overdue"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["loans"]), [self.overdue_loan])
+
+    def test_loan_list_filters_loans_due_soon(self):
+        due_soon_loan = Loan.objects.create(
+            borrower=self.borrower,
+            amount=Decimal("50.00"),
+            due_date=timezone.now().date() + timedelta(days=7),
+            status="approved",
+        )
+        response = self.client.get(reverse("loan_list"), {"status": "due_soon"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(due_soon_loan, response.context["loans"])
+        self.assertNotIn(self.overdue_loan, response.context["loans"])
+
+    def test_loan_list_shows_active_loan_summary(self):
+        response = self.client.get(reverse("loan_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["active_loan_count"], 2)
+        self.assertEqual(response.context["outstanding_balance"], Decimal("300.00"))
+
+
 class BorrowerDocumentTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="borrower", password="test-pass")
