@@ -32,6 +32,17 @@
                 </button>
             </form>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-lg bg-gray-700 px-4 py-3 text-center">
+                    <p class="text-xs uppercase text-gray-300">Active loans</p>
+                    <p class="mt-1 text-lg font-bold">{{ active_loan_count }}</p>
+                </div>
+                <div class="rounded-lg bg-gray-700 px-4 py-3 text-center">
+                    <p class="text-xs uppercase text-gray-300">Outstanding balance</p>
+                    <p class="mt-1 text-lg font-bold">{{ outstanding_balance }}</p>
+                </div>
+            </div>
+
             {% if paid_loans_exist %}
                 <p class="text-cyan-400 text-xs md:text-sm">
                     Fully paid loans remain visible for 3 days.

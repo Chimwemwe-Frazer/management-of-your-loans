@@ -154,6 +154,13 @@ class LoanListFilterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["loans"]), [self.overdue_loan])
 
+    def test_loan_list_shows_active_loan_summary(self):
+        response = self.client.get(reverse("loan_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["active_loan_count"], 2)
+        self.assertEqual(response.context["outstanding_balance"], Decimal("300.00"))
+
 
 class BorrowerDocumentTests(TestCase):
     def setUp(self):
