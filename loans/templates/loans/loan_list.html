@@ -15,6 +15,23 @@
         <!-- Body -->
         <div class="p-4 md:p-6 bg-gray-600 space-y-6">
 
+            <form method="get" class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <label for="loan-status" class="text-sm font-semibold">Filter loans:</label>
+                <select id="loan-status" name="status"
+                        class="rounded-md bg-gray-700 border border-gray-500 px-3 py-2 text-sm text-white">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All loans</option>
+                    <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending approval</option>
+                    <option value="approved" {% if status_filter == "approved" %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>Rejected</option>
+                    <option value="overdue" {% if status_filter == "overdue" %}selected{% endif %}>Overdue</option>
+                    <option value="paid" {% if status_filter == "paid" %}selected{% endif %}>Paid</option>
+                </select>
+                <button type="submit"
+                        class="rounded-md bg-cyan-700 px-4 py-2 text-sm font-semibold hover:bg-cyan-600 transition">
+                    Apply
+                </button>
+            </form>
+
             {% if paid_loans_exist %}
                 <p class="text-cyan-400 text-xs md:text-sm">
                     Fully paid loans remain visible for 3 days.

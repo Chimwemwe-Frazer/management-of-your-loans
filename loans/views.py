@@ -157,6 +157,15 @@ def loan_list(request):
         Q(is_paid=False) | Q(paid_date__gte=three_days_ago)
     ).order_by('-id')
 
+    status_filter = request.GET.get("status", "")
+    today = timezone.now().date()
+    if status_filter == "paid":
+        loans = loans.filter(is_paid=True)
+    elif status_filter == "overdue":
+        loans = loans.filter(is_paid=False, due_date__lt=today)
+    elif status_filter in {"pending", "approved", "rejected"}:
+        loans = loans.filter(status=status_filter)
+
     paid_loans_exist = Loan.objects.filter(
         borrower=borrower,
         is_paid=True
@@ -165,6 +174,7 @@ def loan_list(request):
     return render(request, "loans/loan_list.html", {
         "loans": loans,
         "paid_loans_exist": paid_loans_exist,
+        "status_filter": status_filter,
     })
 
 
