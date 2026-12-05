@@ -171,6 +171,12 @@ def loan_list(request):
         loans = loans.filter(is_paid=True)
     elif status_filter == "overdue":
         loans = loans.filter(is_paid=False, due_date__lt=today)
+    elif status_filter == "due_soon":
+        loans = loans.filter(
+            is_paid=False,
+            due_date__gte=today,
+            due_date__lte=today + timedelta(days=7),
+        )
     elif status_filter in {"pending", "approved", "rejected"}:
         loans = loans.filter(status=status_filter)
 

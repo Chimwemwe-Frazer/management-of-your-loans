@@ -154,6 +154,19 @@ class LoanListFilterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["loans"]), [self.overdue_loan])
 
+    def test_loan_list_filters_loans_due_soon(self):
+        due_soon_loan = Loan.objects.create(
+            borrower=self.borrower,
+            amount=Decimal("50.00"),
+            due_date=timezone.now().date() + timedelta(days=7),
+            status="approved",
+        )
+        response = self.client.get(reverse("loan_list"), {"status": "due_soon"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(due_soon_loan, response.context["loans"])
+        self.assertNotIn(self.overdue_loan, response.context["loans"])
+
     def test_loan_list_shows_active_loan_summary(self):
         response = self.client.get(reverse("loan_list"))
 

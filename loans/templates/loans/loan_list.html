@@ -24,6 +24,7 @@
                     <option value="approved" {% if status_filter == "approved" %}selected{% endif %}>Approved</option>
                     <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>Rejected</option>
                     <option value="overdue" {% if status_filter == "overdue" %}selected{% endif %}>Overdue</option>
+                    <option value="due_soon" {% if status_filter == "due_soon" %}selected{% endif %}>Due soon</option>
                     <option value="paid" {% if status_filter == "paid" %}selected{% endif %}>Paid</option>
                 </select>
                 <button type="submit"
